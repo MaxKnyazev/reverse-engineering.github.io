@@ -117,7 +117,7 @@ export function FAQ({ onRequestClick }: FAQProps) {
         {
           question: "Как оформить заказ?",
           answer:
-            "Оставьте заявку на сайте, напишите на email или позвоните нам. Наш менеджер свяжется с вами, уточнит требования, подготовит коммерческое предложение. После согласования выставляем счёт и приступаем к работе.",
+            "Соберите товары в корзине или выберите услугу. Подготовьте письмо с помощью формы и отправьте его из почтовой программы. Можно также позвонить нам. Наш менеджер свяжется с вами, уточнит требования, подготовит коммерческое предложение. После согласования выставляем счёт и приступаем к работе.",
         },
         {
           question: "Какие способы оплаты вы принимаете?",
@@ -139,13 +139,13 @@ export function FAQ({ onRequestClick }: FAQProps) {
   ];
 
   return (
-    <div className="pt-32 pb-20 bg-[#F8F9FA]">
+    <div className="pb-20 bg-[#F8F9FA]">
       {/* Hero Section */}
       <section id="hero" className="bg-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-[#212121] mb-4 text-7xl font-bold">Часто задаваемые вопросы</h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Ответы на самые популярные вопросы о 3D-печати, оборудовании и услугах REVERSE-ENGINEERING. Не нашли ответ? Свяжитесь с нами!
+            Ответы на самые популярные вопросы о 3D-печати, оборудовании и услугах «Реверс Инжиниринг». Не нашли ответ? Свяжитесь с нами!
               </p>
         </div>
       </section>
@@ -202,7 +202,7 @@ export function FAQ({ onRequestClick }: FAQProps) {
               </button>
             )}
             <a
-              href="tel:+74951234567"
+              href="tel:+79081367733"
               className="px-8 py-4 bg-white text-[#212121] rounded-lg border-2 border-gray-300 hover:border-[#D32F2F] hover:text-[#D32F2F] transition-all"
             >
               Позвонить нам

@@ -1,191 +1,84 @@
-import { Calendar, User, Clock } from 'lucide-react';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-
-export function Blog() {
-  const articles = [
-    {
-      id: 1,
-      title: 'Как выбрать 3D-принтер для малого бизнеса',
-      excerpt:
-        'Подробное руководство по выбору оптимального 3D-принтера для старт-апа или малого производства. Сравниваем технологии, материалы и стоимость владения.',
-      image: 'https://m.media-amazon.com/images/S/aplus-media-library-service-media/792c1969-e74d-49bc-8e33-2cdb264aa6aa.__CR0,0,1464,600_PT0_SX1464_V1___.jpg',
-      author: 'Алексей Иванов',
-      date: '15 января 2026',
-      readTime: '8 мин',
-      category: 'Оборудование',
-    },
-    {
-      id: 2,
-      title: 'Сравнение материалов для 3D-печати: PLA vs ABS vs PETG',
-      excerpt:
-        'Разбираем особенности популярных филаментов: прочность, термостойкость, область применения. Помогаем определить лучший материал для вашего проекта.',
-      image: 'https://3dprinteddecor.com/wp-content/uploads/2024/10/PLA-vs-ABS-vs-PETG-1.jpg',
-      author: 'Мария Петрова',
-      date: '10 января 2026',
-      readTime: '6 мин',
-      category: 'Материалы',
-    },
-    {
-      id: 3,
-      title: 'Реверс-инжиниринг: от физического объекта к CAD-модели',
-      excerpt:
-        'Пошаговый процесс 3D-сканирования и создания точной цифровой модели существующего изделия. Кейсы применения в производстве.',
-      image: 'https://habrastorage.org/r/w1560/getpro/habr/upload_files/b3f/fe0/20d/b3ffe020d336117f4cf25c9c30dc14bf.png',
-      author: 'Дмитрий Соколов',
-      date: '5 января 2026',
-      readTime: '10 мин',
-      category: 'Технологии',
-    },
-    {
-      id: 4,
-      title: 'Постобработка 3D-печатных деталей: лучшие практики',
-      excerpt:
-        'Методы улучшения качества поверхности, прочности и внешнего вида деталей после печати: шлифовка, покраска, химическая обработка.',
-      image: 'https://avatars.mds.yandex.net/i?id=b9775fc38919a3071cc451e76c991769_l-4210399-images-thumbs&n=13',
-      author: 'Мария Петрова',
-      date: '28 декабря 2025',
-      readTime: '7 мин',
-      category: 'Производство',
-    },
-    {
-      id: 5,
-      title: '5 ошибок при внедрении 3D-печати в производство',
-      excerpt:
-        'Анализируем типичные проблемы при переходе на аддитивные технологии и даем рекомендации по их избежанию. Опыт реальных проектов.',
-      image: 'https://cvetmir3d.ru/upload/medialibrary/284/Defekty-3D-pechati-13.jpeg',
-      author: 'Алексей Иванов',
-      date: '20 декабря 2025',
-      readTime: '9 мин',
-      category: 'Бизнес',
-    },
-    {
-      id: 6,
-      title: 'Будущее 3D-печати: тренды 2026 года',
-      excerpt:
-        'Новые материалы, технологии и области применения аддитивного производства. Прогнозы экспертов и перспективы развития индустрии.',
-      image: 'https://3dgu.ru/wp-content/uploads/2025/02/image-261.jpg',
-      author: 'Дмитрий Соколов',
-      date: '15 декабря 2025',
-      readTime: '11 мин',
-      category: 'Аналитика',
-    },
-  ];
-
-  const categories = ['Все статьи', 'Оборудование', 'Материалы', 'Технологии', 'Производство', 'Бизнес', 'Аналитика'];
-
+const feeds = [
+  [
+    'news',
+    'Новости компании',
+    'Запрос оборудования по списку',
+    'В каталоге можно собрать оборудование и расходные материалы в одну корзину. Укажите количество каждой позиции, чтобы подготовить общий запрос коммерческого предложения.',
+    'catalog',
+    'Перейти в каталог',
+  ],
+  [
+    'blog',
+    'Блог',
+    'Что передать инженеру вместе с образцом',
+    'Опишите назначение детали, укажите сопрягаемые поверхности и приложите фотографии узла. Отметьте изношенные места. Это поможет отличить исходную форму от следов эксплуатации.',
+    'services/scanning',
+    'О сканировании',
+  ],
+  [
+    'articles',
+    'Экспертные статьи',
+    'Когда сканирования недостаточно',
+    'Скан фиксирует поверхность в её текущем состоянии. Износ посадочного отверстия попадёт в сетку вместе с остальной геометрией. Для выпуска чертежа инженер сверяет сопрягаемые размеры, восстанавливает оси и согласует допуски.',
+    'services/design',
+    'О моделировании',
+  ],
+  [
+    'cases',
+    'Разборы производственных задач',
+    'Как проверить сборку до изготовления оснастки',
+    'Разбираем пример корпуса прибора. Проверяем расположение отверстий и доступ к разъёмам на печатном прототипе.',
+    'projects/housing',
+    'Открыть пример',
+  ],
+  [
+    'video',
+    'Видео с производства',
+    'Видео с производства',
+    'Открытых видеоматериалов пока нет. Можно согласовать посещение предприятия.',
+    'contact/visit',
+    'Запросить посещение',
+  ],
+  [
+    'events',
+    'Выставки и мероприятия',
+    'Встречи с инженерами',
+    'Ближайшие мероприятия пока не объявлены. Для организации встречи укажите город, даты и тему.',
+    'contact/partners',
+    'Предложить встречу',
+  ],
+  [
+    'press',
+    'Публикации в СМИ',
+    'Экспертные комментарии',
+    'Для запроса комментария укажите издание, тему материала, список вопросов и срок подготовки ответа.',
+    'contact/question',
+    'Написать специалисту',
+  ],
+];
+export function Media({ slug }: { slug: string }) {
+  const active = feeds.find(([id]) => id === slug) || feeds[0];
   return (
-    <div className="pt-32 pb-20 bg-[#F8F9FA]">
-      {/* Hero */}
-      <section id="hero" className="bg-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-[#212121] mb-4 text-7xl font-bold">Блог</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Полезные статьи, новости и гайды о 3D-технологиях и аддитивном производстве
-          </p>
+    <>
+      <h1>Медиа и экспертные материалы</h1>
+      <div className="duo">
+        <div className="lines">
+          {feeds.map(([id, label]) => (
+            <a key={id} aria-current={active[0] === id ? 'page' : undefined} href={'#/media/' + id}>
+              {label} ↗
+            </a>
+          ))}
+          <a href="#/faq">FAQ ↗</a>
         </div>
-      </section>
-
-      {/* Categories */}
-      <section id="categories" className="py-8 bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap gap-3 justify-center">
-            {categories.map((category, index) => (
-              <button
-                key={index}
-                className={`px-4 py-2 rounded-lg text-sm transition-all cursor-pointer ${
-                  index === 0
-                    ? 'bg-[#D32F2F] text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Articles */}
-      <section id="articles" className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {articles.map((article) => (
-              <article
-                key={article.id}
-                className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer"
-              >
-                <div className="aspect-video bg-gray-100 overflow-hidden relative">
-                  <ImageWithFallback
-                    src={article.image}
-                    alt={article.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-4 left-4 px-3 py-1 bg-[#D32F2F] text-white rounded-full text-xs font-semibold">
-                    {article.category}
-                  </div>
-                </div>
-
-                <div className="p-6">
-                  <h3 className="text-[#212121] mb-3 hover:text-[#D32F2F] transition-colors">
-                    {article.title}
-                  </h3>
-
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">{article.excerpt}</p>
-
-                  <div className="flex items-center gap-4 text-xs text-gray-500 mb-4">
-                    <div className="flex items-center gap-1">
-                      <User size={14} />
-                      <span>{article.author}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar size={14} />
-                      <span>{article.date}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock size={14} />
-                      <span>{article.readTime}</span>
-                    </div>
-                  </div>
-
-                  <button className="text-[#D32F2F] text-sm font-semibold hover:text-[#B71C1C] transition-colors cursor-pointer">
-                    Читать далее →
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {/* Load More */}
-          <div className="text-center mt-12">
-            <button className="px-8 py-3 bg-white text-[#D32F2F] border-2 border-[#D32F2F] rounded-lg hover:bg-[#D32F2F] hover:text-white transition-all cursor-pointer">
-              Загрузить ещё
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Newsletter */}
-      <section id="newsletter" className="py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl p-12 text-center border border-gray-200">
-            <h2 className="text-[#212121] mb-4">Подписка на новости</h2>
-            <p className="text-gray-600 mb-8">
-              Получайте новые статьи и эксклюзивные материалы прямо на почту
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <input
-                type="email"
-                placeholder="Ваш email"
-                className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-transparent"
-              />
-              <button className="px-6 py-3 bg-[#D32F2F] text-white rounded-lg hover:bg-[#B71C1C] transition-all hover:shadow-lg whitespace-nowrap cursor-pointer">
-                Подписаться
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+        <article className="panel" key={active[0]} id="feed">
+          <span className="eyebrow">{active[1]}</span>
+          <h2>{active[2]}</h2>
+          <p>{active[3]}</p>
+          <a className="link" href={'#/' + active[4]}>
+            {active[5]} ↗
+          </a>
+        </article>
+      </div>
+    </>
   );
 }

@@ -45,7 +45,7 @@ export function FilterSidebar({
                   className="w-4 h-4 text-[#D32F2F] focus:ring-[#D32F2F]"
                 />
                 <span className="text-sm text-gray-700 group-hover:text-[#D32F2F] transition-colors">
-                  {cat.label}
+                  {cat.title}
                 </span>
               </label>
             ))}

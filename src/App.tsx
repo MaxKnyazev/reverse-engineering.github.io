@@ -1,149 +1,108 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { RequestModal } from './components/RequestModal';
 import { Home } from './pages/Home';
-import { Catalog } from './pages/Catalog';
-import { Services } from './pages/Services';
+import { Catalog, Basket, type Cart } from './pages/Catalog';
+import { Showcase } from './pages/Services';
 import { About } from './pages/About';
-import { Blog } from './pages/Blog';
+import { Media } from './pages/Blog';
 import { Contact } from './pages/Contact';
 import { FAQ } from './pages/FAQ';
+import { inventory } from './constants/categories';
+import { menuItems } from './constants/menuItems';
 
-function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const mainRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('reveal-in');
-        observer.unobserve(entry.target);
-      }
-    });
-
-    mainRef.current?.querySelectorAll(
-      '[data-reveal], section > div > h2, section > div > .grid > *, ' +
-      '#services > div > div > .grid, #faq-sections > div > *, ' +
-      '#cta > div, #consultation > div, #newsletter > div, #contact-cta > div'
-    ).forEach(element => observer.observe(element));
-    return () => observer.disconnect();
-  }, [currentPage]);
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<string | undefined>();
-  const [catalogCategory, setCatalogCategory] = useState<string | undefined>();
-
-  const handleRequestClick = (productName?: string) => {
-    setSelectedProduct(productName);
-    setModalOpen(true);
-  };
-
-  const handleNavigate = (page: string, sectionId?: string) => {
-    const isSamePage = currentPage === page;
-    
-    if (sectionId && sectionId.startsWith('category:')) {
-      const category = sectionId.replace('category:', '');
-      setCatalogCategory(category === 'all' ? undefined : category);
-      setCurrentPage('catalog');
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 100);
-      return;
+const cartKey = 'ri-cart-v1';
+function readCart(): Cart {
+  const result: Cart = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(cartKey) || '{}');
+    for (const { id } of inventory) {
+      if (Number.isSafeInteger(saved[id]) && saved[id] > 0) result[id] = saved[id];
     }
-    
-    if (sectionId) {
-      if (isSamePage) {
-        setTimeout(() => {
-          const element = document.getElementById(sectionId);
-          if (element) {
-            const headerHeight = 80;
-            const elementPosition = element.getBoundingClientRect().top;
-            const offsetPosition = elementPosition + window.pageYOffset - headerHeight;
-            
-            window.scrollTo({
-              top: offsetPosition,
-              behavior: 'smooth'
-            });
-          }
-        }, 50);
-      } else {
-        setCurrentPage(page);
-        setTimeout(() => {
-          const element = document.getElementById(sectionId);
-          if (element) {
-            const headerHeight = 80;
-            const elementPosition = element.getBoundingClientRect().top;
-            const offsetPosition = elementPosition + window.pageYOffset - headerHeight;
-            
-            window.scrollTo({
-              top: offsetPosition,
-              behavior: 'smooth'
-            });
-          }
-        }, 150);
-      }
-    } else {
-      setCurrentPage(page);
-      if (page !== 'catalog') {
-        setCatalogCategory(undefined);
-      }
-      if (isSamePage) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 100);
-      }
-    }
-  };
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return <Home onRequestClick={handleRequestClick} onNavigate={handleNavigate} />;
-      case 'catalog':
-        return <Catalog onRequestClick={handleRequestClick} initialCategory={catalogCategory} />;
-      case 'services':
-        return <Services onRequestClick={handleRequestClick} />;
-      case 'about':
-        return <About />;
-      case 'blog':
-        return <Blog />;
-      case 'contact':
-        return <Contact />;
-      case 'faq':
-        return <FAQ onRequestClick={handleRequestClick} />;
-      default:
-        return <Home onRequestClick={handleRequestClick} onNavigate={handleNavigate} />;
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-[#F8F9FA]">
-      <Header
-        currentPage={currentPage}
-        onNavigate={handleNavigate}
-        onRequestClick={() => handleRequestClick()}
-      />
-
-      <main ref={mainRef}>{renderPage()}</main>
-
-      <Footer onNavigate={handleNavigate} />
-
-      <RequestModal
-        isOpen={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setSelectedProduct(undefined);
-        }}
-        productName={selectedProduct}
-      />
-    </div>
-  );
+  } catch {
+    /* The cart still works when storage is disabled. */
+  }
+  return result;
 }
 
-export default App;
+export default function App() {
+  const [route, setRoute] = useState(location.hash);
+  const [cart, setCart] = useState(readCart);
+  const main = useRef<HTMLElement>(null);
+  const [, page, slug = ''] = route.split('/');
+  const change = (id: string, n: number) =>
+    setCart((old) => ({ ...old, [id]: Math.max(0, (old[id] || 0) + n) }));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(cartKey, JSON.stringify(cart));
+    } catch {
+      /* session only */
+    }
+  }, [cart]);
+  useEffect(() => {
+    const update = () => setRoute(location.hash);
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  useEffect(() => {
+    const title =
+      menuItems.find(([id]) => id === page)?.[1] ||
+      (page === 'faq' ? 'FAQ' : page === 'cart' ? 'Корзина' : 'Главная');
+    document.title = title + ' — Реверс Инжиниринг';
+    const target =
+      slug &&
+      (page === 'contact' ? 'request' : page === 'about' ? 'documents' : page === 'media' ? 'feed' : '');
+    if (target) document.getElementById(target)?.scrollIntoView();
+    else window.scrollTo(0, 0);
+    if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          entry.target.classList.add('arrive');
+          observer.unobserve(entry.target);
+        }
+    });
+    main.current
+      ?.querySelectorAll('.tiles > *, .feature > *, .block > h2, #faq-sections > div > *')
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [route]);
+
+  function content() {
+    switch (page) {
+      case 'catalog':
+        return <Catalog category={slug} cart={cart} change={change} />;
+      case 'cart':
+        return <Basket cart={cart} change={change} />;
+      case 'projects':
+      case 'services':
+        return <Showcase cases={page === 'projects'} slug={slug} />;
+      case 'media':
+        return <Media slug={slug} />;
+      case 'about':
+        return <About />;
+      case 'contact':
+        return <Contact slug={slug} />;
+      case 'faq':
+        return <FAQ onRequestClick={() => (location.hash = '/contact/question')} />;
+      default:
+        return <Home />;
+    }
+  }
+
+  return (
+    <>
+      <Header key={route} page={page} count={Object.values(cart).reduce((a, b) => a + b, 0)} />
+      <main ref={main} className={page && page !== 'faq' ? 'wrap page' : ''}>
+        {page && page !== 'faq' && (
+          <a className="home-link" href="#/">
+            ← Главная
+          </a>
+        )}
+        {content()}
+      </main>
+      <Footer />
+    </>
+  );
+}
