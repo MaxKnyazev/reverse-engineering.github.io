@@ -31,14 +31,14 @@ export const heroSlides: HeroSlide[] = [
     description:
       'Изготовление деталей, прототипов и индивидуальных моделей. Продажа промышленных 3D-принтеров, сканеров и расходных материалов.',
     image: 'https://3dgu.ru/wp-content/uploads/2025/07/image-42.jpg',
-    page: 'home',
-    buttonText: 'Главная',
+    page: 'catalog',
+    buttonText: 'Каталог товаров',
   },
   {
     title: 'Широкий выбор оборудования и материалов',
     description:
       'Промышленные 3D-принтеры, сканеры, филаменты и расходные материалы. Гарантия качества и профессиональная поддержка.',
-    image: 'https://www.richconn-cnc.com/wp-content/uploads/2024/08/image.jpeg',
+    image: 'https://avatars.mds.yandex.net/get-mpic/16096063/2a000001973ff9371172ccf3dec5fcfa81bd/orig',
     page: 'catalog',
     buttonText: 'Каталог товаров',
   },
@@ -154,4 +154,3 @@ export const testimonials: Testimonial[] = [
     rating: 5,
   },
 ];
-

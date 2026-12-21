@@ -19,14 +19,7 @@ export function Header({ currentPage, onNavigate, onRequestClick }: HeaderProps)
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   return (
-    <header 
-      className="fixed top-0 left-0 right-0 border-b border-gray-200 z-50 shadow-sm" 
-      style={{ 
-        backgroundColor: 'rgba(255, 255, 255, 0.75)', 
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)'
-      }}
-    >
+    <header className="site-header fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
@@ -49,7 +42,7 @@ export function Header({ currentPage, onNavigate, onRequestClick }: HeaderProps)
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav className="desktop-nav hidden lg:flex items-center">
             {menuItems.map((item) => {
               const sections = pageSections[item.id] || [];
               const hasSections = sections.length > 0;
@@ -74,6 +67,7 @@ export function Header({ currentPage, onNavigate, onRequestClick }: HeaderProps)
                 >
               <a
                 href="#"
+                aria-current={currentPage === item.id ? 'page' : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.id);
@@ -155,6 +149,8 @@ export function Header({ currentPage, onNavigate, onRequestClick }: HeaderProps)
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
             className="lg:hidden p-2 text-[#212121] cursor-pointer"
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}

@@ -12,7 +12,7 @@ interface ProductCardProps {
 
 export function ProductCard({ name, price, image, category, description, onRequestClick }: ProductCardProps) {
   return (
-    <div 
+    <div data-product-card data-reveal
       className="bg-white rounded-xl overflow-hidden border border-gray-200 transition-all hover:shadow-xl hover:scale-[1.02] duration-300 flex flex-col"
       style={{ justifyContent: 'space-between' }}
     >

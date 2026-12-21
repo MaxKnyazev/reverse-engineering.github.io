@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { RequestModal } from './components/RequestModal';
@@ -12,6 +12,27 @@ import { FAQ } from './pages/FAQ';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('reveal-in');
+        observer.unobserve(entry.target);
+      }
+    });
+
+    mainRef.current?.querySelectorAll(
+      '[data-reveal], section > div > h2, section > div > .grid > *, ' +
+      '#services > div > div > .grid, #faq-sections > div > *, ' +
+      '#cta > div, #consultation > div, #newsletter > div, #contact-cta > div'
+    ).forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, [currentPage]);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<string | undefined>();
   const [catalogCategory, setCatalogCategory] = useState<string | undefined>();
@@ -109,7 +130,7 @@ function App() {
         onRequestClick={() => handleRequestClick()}
       />
 
-      <main>{renderPage()}</main>
+      <main ref={mainRef}>{renderPage()}</main>
 
       <Footer onNavigate={handleNavigate} />
 

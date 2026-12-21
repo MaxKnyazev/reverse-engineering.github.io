@@ -1,10 +1,9 @@
-import { Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { heroSlides, advantages, testimonials } from '@/constants/homeData';
 import { allProducts } from '@/constants/products';
-import { cn } from '../components/ui/utils';
 
 interface HomeProps {
   onRequestClick: (productName?: string) => void;
@@ -13,87 +12,35 @@ interface HomeProps {
 
 export function Home({ onRequestClick, onNavigate }: HomeProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [maxTitleHeight, setMaxTitleHeight] = useState<number>(0);
-  const [maxDescriptionHeight, setMaxDescriptionHeight] = useState<number>(0);
-  const [isMobile, setIsMobile] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
-  const titleRefs = useRef<(HTMLHeadingElement | null)[]>([]);
-  const descriptionRefs = useRef<(HTMLParagraphElement | null)[]>([]);
-  const autoSlideTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const featuredProducts = useMemo(() => {
     return allProducts.slice(0, 3);
   }, []);
 
   useEffect(() => {
-    const checkMobile = () => {
-      const mobile = window.innerWidth < 1024;
-      setIsMobile(mobile);
-      return mobile;
-    };
-
-    const measureHeights = () => {
-      const mobile = checkMobile();
-      
-      if (!mobile) {
-        setMaxTitleHeight(0);
-        setMaxDescriptionHeight(0);
-        return;
-      }
-
-      const titleHeights = titleRefs.current
-        .filter((ref) => ref !== null)
-        .map((ref) => ref!.scrollHeight);
-      const maxTitle = titleHeights.length > 0 ? Math.max(...titleHeights) : 0;
-
-      const descriptionHeights = descriptionRefs.current
-        .filter((ref) => ref !== null)
-        .map((ref) => ref!.scrollHeight);
-      const maxDescription = descriptionHeights.length > 0 ? Math.max(...descriptionHeights) : 0;
-
-      setMaxTitleHeight(maxTitle);
-      setMaxDescriptionHeight(maxDescription);
-    };
-
-    checkMobile();
-    
-    const timeoutId = setTimeout(measureHeights, 100);
-    
-    window.addEventListener('resize', measureHeights);
-
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('resize', measureHeights);
-    };
-  }, []);
-
-  const resetAutoSlideTimer = useRef(() => {
-    if (autoSlideTimerRef.current) {
-      clearInterval(autoSlideTimerRef.current);
-      autoSlideTimerRef.current = null;
-    }
-    
-    autoSlideTimerRef.current = setInterval(() => {
-      setCurrentSlide((prev) => {
-        if (prev < heroSlides.length - 1) {
-          return prev + 1;
-        } else {
-          return 0;
-        }
-      });
-    }, 6000);
-  });
-
-  useEffect(() => {
-    resetAutoSlideTimer.current();
-    
-    return () => {
-      if (autoSlideTimerRef.current) {
-        clearInterval(autoSlideTimerRef.current);
+    let timer: ReturnType<typeof setTimeout>;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reset = () => {
+      clearTimeout(timer);
+      if (!motion.matches) {
+        timer = setTimeout(() => {
+          setCurrentSlide(prev => (prev + 1) % heroSlides.length);
+        }, 6000);
       }
     };
-  }, []);
+    reset();
+    motion.addEventListener('change', reset);
+    return () => {
+      motion.removeEventListener('change', reset);
+      clearTimeout(timer);
+    };
+  }, [currentSlide]);
+
+  const selectSlide = (index: number) => {
+    setCurrentSlide((index + heroSlides.length) % heroSlides.length);
+  };
 
   const minSwipeDistance = 50;
 
@@ -108,166 +55,83 @@ export function Home({ onRequestClick, onNavigate }: HomeProps) {
 
   const onTouchEnd = () => {
     if (!touchStartX.current || !touchEndX.current) return;
-    
+
     const distance = touchStartX.current - touchEndX.current;
     const isLeftSwipe = distance > minSwipeDistance;
     const isRightSwipe = distance < -minSwipeDistance;
 
     if (isLeftSwipe && currentSlide < heroSlides.length - 1) {
       setCurrentSlide(currentSlide + 1);
-      resetAutoSlideTimer.current();
     }
     if (isRightSwipe && currentSlide > 0) {
       setCurrentSlide(currentSlide - 1);
-      resetAutoSlideTimer.current();
     }
   };
 
   const handleSlideClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (window.innerWidth >= 1024) return;
-    
+
     const target = e.target as HTMLElement;
-    if (target.tagName === 'BUTTON' || target.closest('button')) {
+    if (target.closest('button, a')) {
       return;
     }
-    
+
     const clickX = e.clientX;
     const screenWidth = window.innerWidth;
     const middleX = screenWidth / 2;
-    
+
     if (clickX > middleX && currentSlide < heroSlides.length - 1) {
       setCurrentSlide(currentSlide + 1);
-      resetAutoSlideTimer.current();
     }
     else if (clickX < middleX && currentSlide > 0) {
       setCurrentSlide(currentSlide - 1);
-      resetAutoSlideTimer.current();
     }
   };
 
   return (
     <div>
       {/* Hero Section */}
-      <section id="hero" className="relative bg-[#212121] text-white pt-32 pb-20 overflow-hidden">
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-10 left-10 w-64 h-64 bg-[#D32F2F] rounded-full blur-3xl"></div>
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#D32F2F] rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="relative">
-            {/* Slider Content */}
-            <div 
-              className="overflow-hidden py-4"
-              style={{
-                paddingTop: !isMobile ? '3rem' : undefined,
-                paddingBottom: !isMobile ? '3rem' : undefined,
-              }}
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
-              onTouchEnd={onTouchEnd}
-              onClick={handleSlideClick}
-            >
-              <div
-                className="flex transition-transform duration-500 ease-in-out"
-                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-              >
-                {heroSlides.map((slide, index) => (
-                  <div key={index} className="min-w-full px-4">
-                    <div 
-                      className="grid lg:grid-cols-2 gap-6 items-center min-h-[500px] lg:min-h-0"
-                      style={{
-                        gap: !isMobile ? '4rem' : undefined,
-                      }}
-                    >
-                      <div className="flex flex-col justify-center">
-                        <h1
-                          ref={(el) => {
-                            titleRefs.current[index] = el;
-                          }}
-                          className="text-[2rem] mb-3 lg:min-h-0"
-                          style={{
-                            minHeight:
-                              maxTitleHeight > 0 && isMobile
-                                ? `${maxTitleHeight}px`
-                                : undefined,
-                            marginBottom: !isMobile ? '2.5rem' : undefined,
-                          }}
-                        >
-                          {slide.title}
-                        </h1>
-                        <p
-                          ref={(el) => {
-                            descriptionRefs.current[index] = el;
-                          }}
-                          className="text-xl text-gray-200 mb-4 lg:min-h-0"
-                          style={{
-                            minHeight:
-                              maxDescriptionHeight > 0 && isMobile
-                                ? `${maxDescriptionHeight}px`
-                                : undefined,
-                            marginBottom: !isMobile ? '3rem' : undefined,
-                          }}
-                        >
-                          {slide.description}
-                        </p>
-                        <div className="flex flex-col lg:block gap-3 lg:gap-0 justify-center">
-                          <button
-                            onClick={() => onRequestClick()}
-                            className="w-[280px] lg:inline-block lg:w-auto mb-3 lg:mb-0 px-8 py-4 bg-[#D32F2F] text-white rounded-lg hover:bg-[#B71C1C] transition-all hover:shadow-2xl hover:scale-105 whitespace-nowrap cursor-pointer"
-                            style={{
-                              marginRight: !isMobile ? '20px' : undefined,
-                            }}
-                          >
-                            Оставить заявку
-                          </button>
-                          <a
-                            href="#"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              onNavigate(slide.page);
-                            }}
-                            className="w-[280px] lg:inline-block lg:w-auto mb-0 px-8 py-4 bg-white text-[#212121] rounded-lg hover:bg-gray-100 transition-all hover:shadow-2xl whitespace-nowrap text-center cursor-pointer"
-                          >
-                            {slide.buttonText}
-                          </a>
-                        </div>
-                      </div>
-
-                      <div className="relative px-4">
-                        <div className="aspect-square rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(255,255,255,0.25)]">
-                          <ImageWithFallback
-                            src={slide.image}
-                            alt={slide.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    </div>
+      <section id="hero" className="home-hero" aria-label="О компании и услугах">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            className="slide-track"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+            onClick={handleSlideClick}
+          >
+            {heroSlides.map((slide, index) => (
+              <div key={slide.title} className="hero-slide" aria-hidden={index !== currentSlide}>
+                <div className="slide-copy">
+                  <span className="slide-label">3D Solutions</span>
+                  <h1>{slide.title}</h1>
+                  <p>{slide.description}</p>
+                  <div className="slide-actions">
+                    <button onClick={() => onRequestClick()}>Оставить заявку</button>
+                    <button onClick={() => onNavigate(slide.page)}>{slide.buttonText}</button>
                   </div>
-                ))}
+                </div>
+                <div className="slide-photo">
+                  <ImageWithFallback src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
+                </div>
               </div>
-            </div>
-
-            {/* Dots Navigation */}
-            <div className="flex justify-center gap-2 mt-8">
-              {heroSlides.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    setCurrentSlide(index);
-                    resetAutoSlideTimer.current();
-                  }}
-                  className={cn(
-                    'w-3 h-3 rounded-full transition-all cursor-pointer',
-                    index === currentSlide
-                      ? 'bg-[#D32F2F] w-8'
-                      : 'bg-white/50 hover:bg-white/70'
-                  )}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
+            ))}
+          </div>
+          <div className="slide-controls">
+            <button aria-label="Предыдущий слайд" onClick={() => selectSlide(currentSlide - 1)}>
+              <ArrowLeft size={18} />
+            </button>
+            {heroSlides.map((slide, index) => (
+              <button
+                key={slide.title}
+                aria-label={slide.title}
+                aria-pressed={index === currentSlide}
+                onClick={() => selectSlide(index)}
+              />
+            ))}
+            <button aria-label="Следующий слайд" onClick={() => selectSlide(currentSlide + 1)}>
+              <ArrowRight size={18} />
+            </button>
           </div>
         </div>
       </section>
@@ -303,7 +167,7 @@ export function Home({ onRequestClick, onNavigate }: HomeProps) {
       {/* Featured Products */}
       <section id="products" className="py-20 bg-[#F8F9FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-12">
+          <div data-reveal className="flex items-center justify-between mb-12">
             <h2 className="text-[#212121]">
               Популярные товары
             </h2>
