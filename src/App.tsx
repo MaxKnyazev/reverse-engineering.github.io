@@ -1,101 +1,113 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { ContactMenu } from './components/ContactMenu';
 import { Home } from './pages/Home';
-import { Catalog, Basket, type Cart } from './pages/Catalog';
+import { Catalog } from './pages/Catalog';
 import { Showcase } from './pages/Services';
-import { About } from './pages/About';
 import { Media } from './pages/Blog';
-import { Contact } from './pages/Contact';
 import { FAQ } from './pages/FAQ';
 import { inventory } from './constants/categories';
 import { menuItems } from './constants/menuItems';
 
-const cartKey = 'ri-cart-v1';
-function readCart(): Cart {
-  const result: Cart = {};
-  try {
-    const saved = JSON.parse(localStorage.getItem(cartKey) || '{}');
-    for (const { id } of inventory) {
-      if (Number.isSafeInteger(saved[id]) && saved[id] > 0) result[id] = saved[id];
-    }
-  } catch {
-    /* The cart still works when storage is disabled. */
-  }
-  return result;
-}
-
 export default function App() {
   const [route, setRoute] = useState(location.hash);
-  const [cart, setCart] = useState(readCart);
   const main = useRef<HTMLElement>(null);
-  const [, page, slug = ''] = route.split('/');
-  const change = (id: string, n: number) =>
-    setCart((old) => ({ ...old, [id]: Math.max(0, (old[id] || 0) + n) }));
+  const [, page, slug = '', detailId] = route.split('/');
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(cartKey, JSON.stringify(cart));
-    } catch {
-      /* session only */
-    }
-  }, [cart]);
+  const home = !page || page === 'about' || page === 'contact';
+
   useEffect(() => {
     const update = () => setRoute(location.hash);
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  useEffect(() => {
-    const title =
-      menuItems.find(([id]) => id === page)?.[1] ||
-      (page === 'faq' ? 'FAQ' : page === 'cart' ? 'Корзина' : 'Главная');
+  const previousPage = useRef<string>();
+  useLayoutEffect(() => {
+    const filtering = page === 'catalog' && previousPage.current === page;
+    previousPage.current = page;
+    const title = menuItems.find(([id]) => id === page)?.[1] || (page === 'faq' ? 'FAQ' : 'Главная');
     document.title = title + ' — Реверс Инжиниринг';
-    const target =
-      slug &&
-      (page === 'contact' ? 'request' : page === 'about' ? 'documents' : page === 'media' ? 'feed' : '');
-    if (target) document.getElementById(target)?.scrollIntoView();
-    else window.scrollTo(0, 0);
+    const target = {
+      contact: slug ? 'request' : '/contact',
+      about: slug || '/about',
+    }[page];
+    const section = target && document.getElementById(target);
+    if (section) {
+      if (section instanceof HTMLDetailsElement) section.open = true;
+      if (!document.activeElement?.matches('#request input[name="topic"]:checked')) {
+        section.scrollIntoView();
+      }
+    } else if (!filtering) window.scrollTo(0, 0);
     if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add('arrive');
-          observer.unobserve(entry.target);
+    // Hide only offscreen blocks before paint. Observer callbacks can run a frame later.
+    const pending = Array.from(
+      main.current!.querySelectorAll(
+        '.tiles > *, .feature > *, .block > h2, [data-reveal], #faq-sections > div > *',
+      ),
+    ).filter((el) => el.getBoundingClientRect().top >= window.innerHeight);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          target.classList.replace('reveal-pending', 'arrive');
         }
+      },
+      { rootMargin: '0px 0px 32px' },
+    );
+    pending.forEach((el) => {
+      el.classList.add('reveal-pending');
+      observer.observe(el);
     });
-    main.current
-      ?.querySelectorAll('.tiles > *, .feature > *, .block > h2, #faq-sections > div > *')
-      .forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      pending.forEach((el) => el.classList.remove('reveal-pending', 'arrive'));
+    };
   }, [route]);
 
   function content() {
     switch (page) {
-      case 'catalog':
-        return <Catalog category={slug} cart={cart} change={change} />;
       case 'cart':
-        return <Basket cart={cart} change={change} />;
+      case 'catalog':
+        return <Catalog category={slug} subcategory={detailId || ''} />;
       case 'projects':
       case 'services':
         return <Showcase cases={page === 'projects'} slug={slug} />;
       case 'media':
-        return <Media slug={slug} />;
-      case 'about':
-        return <About />;
-      case 'contact':
-        return <Contact slug={slug} />;
+        return <Media slug={slug} detailId={detailId} />;
       case 'faq':
         return <FAQ onRequestClick={() => (location.hash = '/contact/question')} />;
       default:
-        return <Home />;
+        return (
+          <Home
+            topic={page === 'contact' ? slug : ''}
+            product={
+              page === 'contact' && (slug === 'equipment' || slug === 'request')
+                ? inventory.find((p) => p.id === detailId)?.name
+                : undefined
+            }
+          />
+        );
     }
   }
 
   return (
     <>
-      <Header key={route} page={page} count={Object.values(cart).reduce((a, b) => a + b, 0)} />
-      <main ref={main} className={page && page !== 'faq' ? 'wrap page' : ''}>
-        {page && page !== 'faq' && (
+      <Header key={route} page={page} />
+      <main
+        ref={main}
+        className={!home && page !== 'faq' ? 'wrap page' : ''}
+        onFocusCapture={(event) =>
+          event.target.closest('.reveal-pending, .arrive')?.classList.remove('reveal-pending', 'arrive')
+        }
+        onAnimationEnd={(event) => {
+          if (event.animationName === 'rise' && event.target instanceof Element) {
+            event.target.classList.remove('arrive');
+          }
+        }}
+      >
+        {!home && page !== 'faq' && (
           <a className="home-link" href="#/">
             ← Главная
           </a>
@@ -103,6 +115,7 @@ export default function App() {
         {content()}
       </main>
       <Footer />
+      <ContactMenu />
     </>
   );
 }

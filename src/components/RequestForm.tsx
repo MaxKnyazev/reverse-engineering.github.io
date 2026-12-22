@@ -1,9 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { contact } from '../constants/homeData';
 import { Mail } from 'lucide-react';
 
-export function RequestForm({ subject, items = '' }: { subject: string; items?: string }) {
+interface RequestFormProps {
+  subject: string;
+  hint?: string;
+  children?: ReactNode;
+}
+
+export function RequestForm({ subject, hint, children }: RequestFormProps) {
   const [draft, setDraft] = useState('');
+  useEffect(() => setDraft(''), [subject]);
   return (
     <form
       className="request panel"
@@ -11,37 +18,37 @@ export function RequestForm({ subject, items = '' }: { subject: string; items?: 
       onSubmit={(event) => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
-        const body = [subject, items, fields.get('message'), fields.get('name'), fields.get('reply')]
+        const body = [subject, fields.get('message'), fields.get('name'), fields.get('reply')]
           .filter(Boolean)
           .join('\n');
         setDraft(body);
       }}
     >
-      <h3>{subject}</h3>
+      {children || <h3>{subject}</h3>}
       <div className="duo">
         <label>
-          Имя
-          <input name="name" required autoComplete="name" maxLength={80} />
+          Ваше имя
+          <input name="name" required autoComplete="name" placeholder="Как к вам обращаться" maxLength={80} />
         </label>
         <label>
           Телефон или почта
-          <input name="reply" required maxLength={120} />
+          <input name="reply" required placeholder="Куда ответить" maxLength={120} />
         </label>
       </div>
       <label>
-        Комментарий
+        Сообщение
         <textarea
           name="message"
-          rows={3}
-          placeholder="Опишите задачу, количество и сроки"
+          rows={4}
+          placeholder={hint || 'Опишите задачу, количество и сроки'}
           maxLength={900}
         />
       </label>
-      <p>
-        Подготовьте письмо и отправьте его из своей почтовой программы. Чертежи можно приложить к письму.
-      </p>
       {!draft ? (
-        <button className="action">Подготовить письмо</button>
+        <div className="request-send">
+          <button className="action"><Mail size={18} />Подготовить письмо</button>
+          <p>Проверьте текст, затем приложите файлы и отправьте письмо в почтовом приложении.</p>
+        </div>
       ) : (
         <div role="status">
           <pre>{draft}</pre>

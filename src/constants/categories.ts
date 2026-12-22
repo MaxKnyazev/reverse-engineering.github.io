@@ -1,46 +1,91 @@
-import { allProducts } from './products';
+import { allProducts, type Product } from './products';
 
-export const categories = [
+type Category = { id: string; title: string; text: string } & Partial<
+  Pick<Product, 'details' | 'requestHint'>
+>;
+export const categories: Category[] = [
+  { id: '3d-products', title: '3D-изделия', text: 'Прототипы и серийные детали' },
   { id: 'printers', title: '3D-принтеры', text: 'Промышленные и бытовые принтеры' },
   { id: 'scanners', title: '3D-сканеры', text: 'Промышленные и бытовые сканеры' },
   {
     id: 'furnaces',
+    details: {
+      'Рабочая камера': 'Подбирается по габаритам деталей и размеру загрузки',
+      'Режим обработки': 'Температурный диапазон, время выдержки и охлаждение',
+    },
+    requestHint:
+      'Укажите материал заготовок, максимальные размеры, массу одной загрузки и требуемый температурный режим.',
     title: 'Печи для термообработки',
     text: 'Подбор по размеру камеры и температурному диапазону.',
   },
   {
     id: 'finishing',
+    details: {
+      Галтовка: 'Обработка партии деталей в среде наполнителя',
+      'Пескоструйная обработка': 'Очистка поверхности струёй абразива',
+      Аквабласт: 'Обработка водно-абразивной смесью',
+    },
+    requestHint:
+      'Опишите материал и геометрию изделий, количество в партии и желаемый вид поверхности. Приложите фотографии до и после обработки, если есть образец.',
     title: 'Оборудование для постобработки',
     text: 'Галтовка, пескоструйная обработка и аквабласт.',
   },
   {
     id: 'powders',
+    details: {
+      Состав: 'Марку сплава подбирают по требованиям к готовому изделию',
+      Фракция: 'Диапазон размеров частиц зависит от технологии и оборудования',
+    },
+    requestHint:
+      'Укажите марку сплава, модель установки, требуемую фракцию и массу партии. Отметьте, какие документы на материал понадобятся.',
     title: 'Металлические порошки',
     text: 'Подбор сплава и фракции для аддитивного производства.',
   },
   { id: 'materials', title: 'Расходные материалы и комплектующие', text: 'Материалы для 3D-печати' },
   {
     id: 'support',
+    details: {
+      'Техническая поддержка': 'Разбор ошибки или отклонения в работе оборудования',
+      'Запасные части': 'Подбор по модели, модификации и обозначению узла',
+    },
+    requestHint:
+      'Укажите производителя, модель установки и код ошибки. Для подбора запчасти приложите фото узла или маркировки.',
     title: 'Сервис и запасные части',
     text: 'Техническая поддержка и комплектующие для аддитивного оборудования.',
   },
   { id: 'tools', title: 'Режущий инструмент', text: 'Инструмент для обработки деталей' },
   {
     id: 'machines',
+    details: {
+      'Рабочая зона': 'Определяется размерами заготовки с учётом оснастки',
+      'Критерии подбора': 'Вид обработки, материал, допуски и объём выпуска',
+    },
+    requestHint:
+      'Приложите чертёж типовой детали. Укажите материал, размеры исходной заготовки, операции и плановый объём производства.',
     title: 'Металлообрабатывающие станки',
     text: 'Подбор станка по операциям и габаритам заготовок.',
   },
 ];
 
-export type Item = {
+export type Item = Pick<Product, 'details' | 'requestHint'> & {
   id: string;
   name: string;
   category: string;
   description: string;
-  priceValue?: number;
+  subcategory?: Product['subcategory'];
   image?: string;
 };
 export const inventory: Item[] = categories.flatMap<Item>((c) => {
   const existing = allProducts.filter((p) => p.category === c.id);
-  return existing.length ? existing : [{ id: c.id, name: c.title, category: c.id, description: c.text }];
+  if (existing.length || !c.details || !c.requestHint) return existing;
+  return [
+    {
+      id: c.id,
+      name: c.title,
+      category: c.id,
+      description: c.text,
+      details: c.details,
+      requestHint: c.requestHint,
+    },
+  ];
 });

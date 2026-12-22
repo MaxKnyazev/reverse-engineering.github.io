@@ -1,5 +1,3 @@
-import { photos } from '../constants/homeData';
-
 const sections = [
   [
     'История и философия',
@@ -40,25 +38,25 @@ const sections = [
 ];
 
 export function About() {
+  const [[, intro], ...topics] = sections;
   return (
-    <>
-      <h1>О компании</h1>
-      <div className="duo feature">
-        <img src={photos.machine} alt="Аддитивное оборудование" />
+    <section className="band" id="/about">
+      <div className="wrap block duo company">
         <div>
-          {sections.map(([title, text, path, label]) => (
-            <article key={title} id={path}>
-              <h3>{title}</h3>
+          <span className="eyebrow">06 / О компании</span>
+          <h2>Реверс Инжиниринг</h2>
+          <p>{intro}</p>
+        </div>
+        <div>
+          {topics.map(([title, text, path, label]) => (
+            <details key={title} id={path} name="company">
+              <summary>{title}</summary>
               <p>{text}</p>
-              {path && (
-                <a className="link" href={'#/contact/' + path}>
-                  {label} ↗
-                </a>
-              )}
-            </article>
+              {path && <a className="link" href={'#/contact/' + path}>{label} ↗</a>}
+            </details>
           ))}
         </div>
       </div>
-    </>
+    </section>
   );
 }

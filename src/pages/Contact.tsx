@@ -1,32 +1,36 @@
 import { contact } from '../constants/homeData';
 import { RequestForm } from '../components/RequestForm';
+import { ArrowUpRight, FileText, Mail, Phone } from 'lucide-react';
+import '../styles/contact.css';
 
 const topics = [
-  ['request', 'Запрос на производство'],
-  ['equipment', 'Коммерческий запрос по оборудованию'],
-  ['visit', 'Посещение предприятия'],
-  ['partners', 'Партнёрство и сотрудничество'],
-  ['career', 'Карьера и практика'],
-  ['documents', 'Документы и реквизиты'],
-  ['question', 'Вопрос специалисту'],
+  ['request', 'Производство', 'Запрос на производство', 'Что нужно изготовить? Укажите материал, количество и желаемый срок.'],
+  ['equipment', 'Оборудование', 'Коммерческий запрос по оборудованию', 'Какая модель вас интересует или для каких задач подбираете оборудование?'],
+  ['question', 'Вопрос', 'Вопрос специалисту', 'О чём вы хотите спросить инженера?'],
+  ['visit', 'Визит', 'Посещение предприятия', 'Когда вам удобно приехать и что вы хотели бы посмотреть?'],
+  ['partners', 'Партнёрство', 'Партнёрство и сотрудничество', 'Расскажите о вашей компании и предложении.'],
+  ['career', 'Карьера', 'Карьера и практика', 'Расскажите о специализации, опыте и интересующих задачах.'],
+  ['documents', 'Документы', 'Документы и реквизиты', 'Какие документы или реквизиты вам нужны?'],
 ];
 
-export function Contact({ slug }: { slug: string }) {
-  const subject = topics.find(([id]) => id === slug)?.[1] || topics[0][1];
+export function Contact({ slug, product }: { slug: string; product?: string }) {
+  const [active, , subject, hint] = topics.find(([id]) => id === slug) || topics[0];
+  const request = product ? subject + ' — ' + product : subject;
   return (
-    <>
-      <h1>Контакты и сотрудничество</h1>
-      <div className="duo">
-        <div>
+    <section className="wrap page block" id="/contact">
+      <span className="eyebrow">07 / Контакты</span>
+      <h2>Обсудить задачу</h2>
+      <div className="contact-layout">
+        <div className="office">
           <h3>Офис в Воронеже</h3>
           <p>{contact.address}</p>
-          <div className="lines">
+          <div className="office-links">
+            <a href={contact.tel}><Phone />{contact.phone}</a>
+            <a href={'mailto:' + contact.email}><Mail />{contact.email}</a>
+            <a href="#/contact/documents"><FileText />Запросить реквизиты</a>
             <a href={contact.map} target="_blank" rel="noreferrer">
-              Схема проезда в Яндекс Картах ↗
+              <ArrowUpRight />Построить маршрут в Яндекс Картах
             </a>
-            <a href={contact.tel}>{contact.phone}</a>
-            <a href={'mailto:' + contact.email}>{contact.email}</a>
-            <a href="#/contact/documents">Запросить карточку предприятия и реквизиты</a>
           </div>
           <iframe
             title="Карта проезда к офису"
@@ -38,22 +42,28 @@ export function Contact({ slug }: { slug: string }) {
           />
         </div>
         <div id="request">
-          <label>
-            Тема обращения
-            <select
-              value={subject}
-              onChange={(e) => (location.hash = '/contact/' + e.target.selectedOptions[0].dataset.id)}
-            >
-              {topics.map(([id, text]) => (
-                <option key={id} data-id={id}>
-                  {text}
-                </option>
-              ))}
-            </select>
-          </label>
-          <RequestForm key={subject} subject={subject} />
+          <RequestForm subject={request} hint={hint}>
+            <fieldset>
+              <legend>Тема обращения</legend>
+              <div className="contact-topics">
+                {topics.map(([id, label]) => (
+                  <label key={id}>
+                    <input
+                      type="radio"
+                      name="topic"
+                      value={id}
+                      checked={id === active}
+                      onChange={() => (location.hash = '/contact/' + id)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {product && <div className="contact-product">{product}</div>}
+          </RequestForm>
         </div>
       </div>
-    </>
+    </section>
   );
 }

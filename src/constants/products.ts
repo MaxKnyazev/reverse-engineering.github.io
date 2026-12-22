@@ -4,19 +4,26 @@
 export interface Product {
   id: string;
   name: string;
-  price: string;
-  priceValue: number;
   image: string;
   category: 'printers' | 'scanners' | '3d-products' | 'materials' | 'tools';
+  subcategory?: { id: string; title: string };
   description: string;
+  details: Record<string, string>;
+  requestHint: string;
 }
 
 export const allProducts: Product[] = [
   {
     id: '1',
+    details: {
+      Технология: 'FDM, послойное наплавление',
+      'Рабочая область': '500 × 500 × 500 мм',
+      'Калибровка стола': 'Автоматическая',
+    },
+    requestHint:
+      'Укажите габариты самой крупной детали, планируемый материал и количество изделий в месяц. Так можно оценить, поместится ли модель в рабочую область с учётом поддержек.',
+    subcategory: { id: 'industrial', title: 'Промышленные' },
     name: 'Промышленный 3D-принтер Pro X500',
-    price: '450 000 ₽',
-    priceValue: 450000,
     image: 'https://ir.ozone.ru/s3/multimedia-0/6017791524.jpg',
     category: 'printers',
     description:
@@ -24,9 +31,15 @@ export const allProducts: Product[] = [
   },
   {
     id: '2',
+    details: {
+      Исполнение: 'Настольное',
+      Применение: 'Учебные проекты, макеты и прототипы',
+      Размещение: 'Учебный класс или небольшая мастерская',
+    },
+    requestHint:
+      'Опишите, какие модели планируете печатать. Укажите доступное место на столе и максимальные размеры изделия.',
+    subcategory: { id: 'desktop', title: 'Настольные' },
     name: '3D-принтер Desktop Mini',
-    price: '85 000 ₽',
-    priceValue: 85000,
     image: 'https://avatars.mds.yandex.net/get-mpic/16096063/2a000001973ff9371172ccf3dec5fcfa81bd/orig',
     category: 'printers',
     description:
@@ -34,9 +47,15 @@ export const allProducts: Product[] = [
   },
   {
     id: '3',
+    details: {
+      'Точность сканирования': 'До 0,05 мм',
+      Комплектация: 'Программное обеспечение включено',
+      Задачи: 'Оцифровка образца и восстановление геометрии',
+    },
+    requestHint:
+      'Приложите фотографию объекта и укажите его размеры. Уточните, нужна ли полигональная сетка, CAD-модель или сравнение с чертежом.',
+    subcategory: { id: 'industrial', title: 'Промышленные' },
     name: '3D-сканер Industrial Scan Pro',
-    price: '320 000 ₽',
-    priceValue: 320000,
     image: 'https://ir.ozone.ru/s3/multimedia-1/6828153265.jpg',
     category: 'scanners',
     description:
@@ -44,9 +63,15 @@ export const allProducts: Product[] = [
   },
   {
     id: '4',
+    details: {
+      Исполнение: 'Ручной, портативный',
+      'Точность сканирования': 'До 0,1 мм',
+      Применение: 'Обмер объектов на месте установки',
+    },
+    requestHint:
+      'Укажите габариты объекта, материал поверхности и доступ к нему с разных сторон. Отметьте участки, для которых особенно важна точность.',
+    subcategory: { id: 'portable', title: 'Портативные' },
     name: 'Портативный 3D-сканер HandScan',
-    price: '145 000 ₽',
-    priceValue: 145000,
     image: 'https://3dvision.su/upload/iblock/3f2/14ofm55kg6yawzqct9lb9s5h8ail8mjs.jpg',
     category: 'scanners',
     description:
@@ -54,49 +79,75 @@ export const allProducts: Product[] = [
   },
   {
     id: '5',
+    details: {
+      Материалы: 'ABS, PLA, PETG',
+      'Срок изготовления': '1–2 дня',
+      Применение: 'Проверка формы, сборки и взаимного расположения деталей',
+    },
+    requestHint:
+      'Подготовьте модель или чертёж. Укажите, какие размеры критичны для сборки и какие нагрузки прототип должен выдержать при проверке.',
+    subcategory: { id: 'prototypes', title: 'Прототипы' },
     name: 'Печать функциональных прототипов',
-    price: '5 000 ₽',
-    priceValue: 5000,
     image: 'https://printex.ru/wp-content/uploads/2025/02/image-90.jpg',
     category: '3d-products',
-    description: 'Быстрое прототипирование деталей из ABS, PLA, PETG пластиков. Срок изготовления 1-2 дня.',
+    description:
+      'Быстрое прототипирование деталей из ABS, PLA, PETG пластиков. Срок изготовления 1-2 дня.',
   },
   {
     id: '6',
+    details: {
+      'Размер партии': 'От 10 штук',
+      'Для расчёта': 'Модель или чертёж одной детали',
+      Контроль: 'Согласуйте размеры, которые нужно проверить в партии',
+    },
+    requestHint:
+      'Укажите объём партии, требования к поверхности и желаемый график поставки. Сообщите, нужен ли пробный образец до запуска серии.',
+    subcategory: { id: 'series', title: 'Серийные детали' },
     name: 'Производство серийных деталей',
-    price: '3 000 ₽',
-    priceValue: 3000,
     image: 'https://meritogroup.ru/wp-content/uploads/2025/07/diploma.webp',
     category: '3d-products',
-    description: 'Изготовление партий деталей от 10 штук. Специальные цены на крупные заказы.',
+    description: 'Изготовление партий деталей от 10 штук.',
   },
   {
     id: '7',
+    details: {
+      Материал: 'PLA',
+      'Диаметр нити': '1,75 мм',
+      Масса: '1 кг',
+      'Цветовая палитра': '12 цветов',
+    },
+    requestHint:
+      'Напишите модель принтера, нужные цвета и количество катушек каждого цвета. Если важен точный оттенок, приложите образец цвета.',
+    subcategory: { id: 'pla', title: 'Филамент PLA' },
     name: 'Филамент PLA (1 кг)',
-    price: '1 800 ₽',
-    priceValue: 1800,
-    image: 'https://www.robo90.com/esun-pla-plus-filament-hardal-yesili-175mm-1kg-filament-esun-robo90-54414-54-B.jpg',
+    image:
+      'https://www.robo90.com/esun-pla-plus-filament-hardal-yesili-175mm-1kg-filament-esun-robo90-54414-54-B.jpg',
     category: 'materials',
     description: 'Высококачественный PLA филамент, диаметр 1.75 мм. 12 цветов в наличии.',
   },
   {
     id: '8',
+    details: { Материал: 'ABS', Масса: '1 кг', Особенности: 'Прочность и термостойкость' },
+    requestHint:
+      'Укажите модель принтера и требуемый диаметр нити. Для подбора материала опишите условия работы детали, включая нагрев и нагрузку.',
+    subcategory: { id: 'abs', title: 'Филамент ABS' },
     name: 'Филамент ABS Pro (1 кг)',
-    price: '2 200 ₽',
-    priceValue: 2200,
     image: 'https://www.promelec.ru/fs/cache/7a/3d/08/b7/51c9a69eb58541dea26c5152.jpg',
     category: 'materials',
     description: 'Прочный ABS пластик для функциональных деталей. Высокая термостойкость.',
   },
   {
     id: '9',
+    details: {
+      'Состав набора': 'Ножи, надфили и шлифовальные инструменты',
+      Операции: 'Удаление поддержек, зачистка кромок и доводка поверхности',
+    },
+    requestHint:
+      'Укажите материал деталей, размеры обрабатываемых участков и требования к чистоте поверхности.',
     name: 'Набор режущих инструментов',
-    price: '12 500 ₽',
-    priceValue: 12500,
     image: 'https://avatars.mds.yandex.net/get-mpic/16484647/2a00000198e52d116b55c3efefffbc11a14c/orig',
     category: 'tools',
     description:
       'Профессиональный набор для постобработки 3D-печатных изделий: ножи, надфили, шлифовальные инструменты.',
   },
 ];
-

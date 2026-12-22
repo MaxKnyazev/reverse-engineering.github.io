@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -320 640 640">
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#77a6c1" opacity=".23"/></pattern>
+<pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#a2cde5"/></pattern>
+</defs>
+<rect x="-320" y="-320" width="640" height="640" fill="url(#grid)"/>
+<g fill="none" stroke="#d7efff" stroke-width="2.5">
+<g transform="translate(0 -66)">
+<circle r="190"/><circle r="96"/><circle r="64"/><circle transform="rotate(22.5)" cy="-153" r="15"/>
+<circle transform="rotate(67.5)" cy="-153" r="15"/>
+<circle transform="rotate(112.5)" cy="-153" r="15"/>
+<circle transform="rotate(157.5)" cy="-153" r="15"/>
+<circle transform="rotate(202.5)" cy="-153" r="15"/>
+<circle transform="rotate(247.5)" cy="-153" r="15"/>
+<circle transform="rotate(292.5)" cy="-153" r="15"/>
+<circle transform="rotate(337.5)" cy="-153" r="15"/>
+<g stroke="#80b7db" stroke-width="1.5" stroke-dasharray="18 5 4 5"><circle r="153"/><path d="M-228 0H228M0 -218V212"/></g>
+<path d="M-190 10V222M190 10V222M-190 211H190M-198 219l16 -16M182 219l16 -16M58 -141L134 -222H228M-64 0H64M-72 8l16 -16M56 8l16 -16" stroke="#ff8773"/>
+</g>
+<path fill="url(#hatch)" d="M-190 259V222H-96V173H-64V259ZM190 259V222H96V173H64V259Z"/>
+</g><g font-family="Arial" font-size="21" fill="#ff9881" text-anchor="middle"><text y="136">Ø190</text><text y="-77">Ø64</text><text x="182" y="-297">8 × Ø15</text></g>
+</svg>

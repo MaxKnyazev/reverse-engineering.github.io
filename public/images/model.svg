@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -320 640 640">
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#77a6c1" opacity=".23"/></pattern>
+<linearGradient id="face" x2="1" y2="1"><stop stop-color="#2ba7d4"/><stop offset="1" stop-color="#17496b"/></linearGradient>
+<linearGradient id="side"><stop offset="0" stop-color="#103953"/><stop offset="0.5" stop-color="#256789"/><stop offset="1" stop-color="#113855"/></linearGradient>
+<linearGradient id="bore"><stop stop-color="#08111c"/><stop offset="1" stop-color="#476378"/></linearGradient>
+</defs>
+<rect x="-320" y="-320" width="640" height="640" fill="url(#grid)"/>
+<g stroke="#83e3ff" stroke-width="1.5">
+<path d="M-250 36a250 151 0 0 0 500 0v48a250 151 0 0 1 -500 0Z" fill="url(#side)"/>
+<ellipse cy="36" rx="250" ry="151" fill="url(#face)"/>
+<g transform="translate(0 36) scale(1.315 .795)" fill="#0b1c2a" stroke-width="3"><circle transform="rotate(22.5)" cy="-153" r="15"/>
+<circle transform="rotate(67.5)" cy="-153" r="15"/>
+<circle transform="rotate(112.5)" cy="-153" r="15"/>
+<circle transform="rotate(157.5)" cy="-153" r="15"/>
+<circle transform="rotate(202.5)" cy="-153" r="15"/>
+<circle transform="rotate(247.5)" cy="-153" r="15"/>
+<circle transform="rotate(292.5)" cy="-153" r="15"/>
+<circle transform="rotate(337.5)" cy="-153" r="15"/></g>
+<path d="M-125 36a125 76 0 0 0 250 0V-97H-125Z" fill="url(#side)"/>
+<ellipse cy="-97" rx="125" ry="76" fill="url(#face)"/>
+<ellipse cy="-97" rx="84" ry="51" fill="url(#bore)"/>
+<g fill="none" opacity=".7"><path d="M-125 -78a125 76 0 0 0 250 0"/>
+<path d="M-125 -59a125 76 0 0 0 250 0"/>
+<path d="M-125 -40a125 76 0 0 0 250 0"/>
+<path d="M-125 -21a125 76 0 0 0 250 0"/>
+<path d="M-125 -2a125 76 0 0 0 250 0"/>
+<path d="M-125 17a125 76 0 0 0 250 0"/>
+<path d="M125 -97v133L250 36v48"/>
+<path d="M124 -87v133L248 56v48"/>
+<path d="M121 -77v133L242 76v48"/>
+<path d="M115 -68v133L230 94v48"/>
+<path d="M108 -59v133L216 112v48"/>
+<path d="M99 -51v133L198 128v48"/>
+<path d="M88 -43v133L176 144v48"/>
+<path d="M76 -37v133L152 156v48"/>
+<path d="M63 -31v133L126 168v48"/>
+<path d="M48 -27v133L96 176v48"/>
+<path d="M32 -24v133L64 182v48"/>
+<path d="M16 -22v133L32 186v48"/>
+<path d="M0 -21v133L0 188v48"/>
+<path d="M-16 -22v133L-32 186v48"/>
+<path d="M-32 -24v133L-64 182v48"/>
+<path d="M-48 -27v133L-96 176v48"/>
+<path d="M-62 -31v133L-124 168v48"/>
+<path d="M-76 -37v133L-152 156v48"/>
+<path d="M-88 -43v133L-176 144v48"/>
+<path d="M-99 -51v133L-198 128v48"/>
+<path d="M-108 -59v133L-216 112v48"/>
+<path d="M-115 -68v133L-230 94v48"/>
+<path d="M-121 -77v133L-242 76v48"/>
+<path d="M-124 -87v133L-248 56v48"/>
+<path d="M-125 -97v133L-250 36v48"/></g></g>
+<g stroke-width="3"><path stroke="#ff765f" d="M-198 228l71 33"/><path stroke="#7ee4ae" d="M-198 228l-51 33"/><path stroke="#8cdcff" d="M-198 228v-73"/></g>
+</svg>

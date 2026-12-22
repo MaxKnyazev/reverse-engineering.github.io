@@ -1,17 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, ShoppingCart, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import logo from '../assets/7760e2a5004e86ae1d04ece7c0620c45fd399cb3.png';
 import { menuItems } from '../constants/menuItems';
 import { contact } from '../constants/homeData';
 
 export function Brand() {
   return (
     <a className="brand" href="#/" aria-label="Реверс Инжиниринг — главная">
-      <svg width="44" height="46" viewBox="0 0 44 46" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M22 0 44 12 22 24 0 12Z M0 17 19.5 28V46L0 35Z M44 17 24.5 28V35L44 24Z M44 28 24.5 39V46L44 35Z"
-        />
-      </svg>
+      <img src={logo} alt="" width="48" height="48" />
       <span>
         Реверс
         <br />
@@ -21,7 +17,7 @@ export function Brand() {
   );
 }
 
-export function Header({ page, count }: { page: string; count: number }) {
+export function Header({ page }: { page: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
@@ -53,10 +49,6 @@ export function Header({ page, count }: { page: string; count: number }) {
           <a href={contact.tel}>{contact.phone}</a>
           <a href={'mailto:' + contact.email}>{contact.email}</a>
         </div>
-        <a className="basket" href="#/cart" aria-label={'Корзина, товаров ' + count}>
-          <ShoppingCart size={21} />
-          {count > 0 && <sup>{count}</sup>}
-        </a>
         <a className="action quick" href="#/contact/request">
           Запрос <ArrowUpRight size={18} />
         </a>

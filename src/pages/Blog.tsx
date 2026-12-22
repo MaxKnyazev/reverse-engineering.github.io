@@ -1,84 +1,93 @@
-const feeds = [
-  [
-    'news',
-    'Новости компании',
-    'Запрос оборудования по списку',
-    'В каталоге можно собрать оборудование и расходные материалы в одну корзину. Укажите количество каждой позиции, чтобы подготовить общий запрос коммерческого предложения.',
-    'catalog',
-    'Перейти в каталог',
-  ],
-  [
-    'blog',
-    'Блог',
-    'Что передать инженеру вместе с образцом',
-    'Опишите назначение детали, укажите сопрягаемые поверхности и приложите фотографии узла. Отметьте изношенные места. Это поможет отличить исходную форму от следов эксплуатации.',
-    'services/scanning',
-    'О сканировании',
-  ],
-  [
-    'articles',
-    'Экспертные статьи',
-    'Когда сканирования недостаточно',
-    'Скан фиксирует поверхность в её текущем состоянии. Износ посадочного отверстия попадёт в сетку вместе с остальной геометрией. Для выпуска чертежа инженер сверяет сопрягаемые размеры, восстанавливает оси и согласует допуски.',
-    'services/design',
-    'О моделировании',
-  ],
-  [
-    'cases',
-    'Разборы производственных задач',
-    'Как проверить сборку до изготовления оснастки',
-    'Разбираем пример корпуса прибора. Проверяем расположение отверстий и доступ к разъёмам на печатном прототипе.',
-    'projects/housing',
-    'Открыть пример',
-  ],
-  [
-    'video',
-    'Видео с производства',
-    'Видео с производства',
-    'Открытых видеоматериалов пока нет. Можно согласовать посещение предприятия.',
-    'contact/visit',
-    'Запросить посещение',
-  ],
-  [
-    'events',
-    'Выставки и мероприятия',
-    'Встречи с инженерами',
-    'Ближайшие мероприятия пока не объявлены. Для организации встречи укажите город, даты и тему.',
-    'contact/partners',
-    'Предложить встречу',
-  ],
-  [
-    'press',
-    'Публикации в СМИ',
-    'Экспертные комментарии',
-    'Для запроса комментария укажите издание, тему материала, список вопросов и срок подготовки ответа.',
-    'contact/question',
-    'Написать специалисту',
-  ],
-];
-export function Media({ slug }: { slug: string }) {
-  const active = feeds.find(([id]) => id === slug) || feeds[0];
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { categories, feeds, type Publication } from '../constants/media';
+import { HousingDiagram } from '../components/HousingDiagram';
+import '../styles/media.css';
+
+function Cover({ item }: { item: Publication }) {
   return (
-    <>
-      <h1>Медиа и экспертные материалы</h1>
-      <div className="duo">
-        <div className="lines">
-          {feeds.map(([id, label]) => (
-            <a key={id} aria-current={active[0] === id ? 'page' : undefined} href={'#/media/' + id}>
-              {label} ↗
-            </a>
-          ))}
-          <a href="#/faq">FAQ ↗</a>
-        </div>
-        <article className="panel" key={active[0]} id="feed">
-          <span className="eyebrow">{active[1]}</span>
-          <h2>{active[2]}</h2>
-          <p>{active[3]}</p>
-          <a className="link" href={'#/' + active[4]}>
-            {active[5]} ↗
-          </a>
-        </article>
+    <div className="media-art">
+      {item.image === 'housing' ? (
+        <HousingDiagram />
+      ) : (
+        <img src={`${import.meta.env.BASE_URL}images/${item.image}.svg`} alt="" />
+      )}
+    </div>
+  );
+}
+
+function Preview({ item, large = false }: { item: Publication; large?: boolean }) {
+  const Heading = large ? 'h2' : 'h3';
+  return (
+    <article className={large ? 'media-story' : 'media-card'}>
+      <Cover item={item} />
+      <div>
+        <span className="eyebrow">{categories[item.category]}</span>
+        <Heading>{item.title}</Heading>
+        <p>{item.summary}</p>
+        <a
+          className={large ? 'action' : 'section-link'}
+          href={`#/media/${item.category}/${item.id}`}
+          aria-label={`Подробнее — ${item.title}`}
+        >
+          Подробнее <ArrowRight size={18} />
+        </a>
       </div>
-    </>
+    </article>
+  );
+}
+
+function PublicationPage({ item }: { item: Publication }) {
+  return (
+    <article className="media-detail">
+      <a className="section-link" href="#/media"><ArrowLeft size={18} /> Все публикации</a>
+      <h1>{item.title}</h1>
+      <a className="eyebrow" href={'#/media/' + item.category}>{categories[item.category]}</a>
+      <p>{item.summary}</p>
+      <Cover item={item} />
+      {item.sections.map(([heading, body]) => (
+        <section key={heading}>
+          <h2>{heading}</h2>
+          <p>{body}</p>
+        </section>
+      ))}
+      <div className="media-links">
+        {item.links.map(([path, label]) => (
+          <a className="section-link" key={path} href={'#/' + path}>
+            {label} <ArrowRight size={18} />
+          </a>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+export function Media({ slug, detailId }: { slug: string; detailId?: string }) {
+  const category = Object.hasOwn(categories, slug) ? slug : '';
+  const items = category ? feeds.filter(item => item.category === category) : feeds;
+  const publication = items.find(item => item.id === detailId);
+  if (publication) return <PublicationPage item={publication} />;
+
+  return (
+    <div className="media-page">
+      <h1>Медиа</h1>
+      <nav className="media-nav" aria-label="Разделы медиа">
+        {Object.entries({ '': 'Все', ...categories }).map(([id, name]) => (
+          <a key={id} aria-current={category === id ? 'page' : undefined} href={id ? '#/media/' + id : '#/media'}>
+            {name}
+          </a>
+        ))}
+      </nav>
+      {items.length ? (
+        <>
+          <Preview item={items[0]} large />
+          <section className="recent-media">
+            <h2>Последние публикации</h2>
+            <div className="media-grid">
+              {items.map(item => <Preview key={item.id} item={item} />)}
+            </div>
+          </section>
+        </>
+      ) : <p>Публикаций пока нет.</p>}
+    </div>
   );
 }

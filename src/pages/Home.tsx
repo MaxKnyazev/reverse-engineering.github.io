@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Phone, MapPin, Mail } from 'lucide-react';
-import { contact, photos, services, projects } from '../constants/homeData';
-import { categories } from '../constants/categories';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { About } from './About';
+import { Contact } from './Contact';
+import { photos } from '../constants/homeData';
+import { HomeSections } from '../components/HomeSections';
 
 const slides = [
   ['Аддитивное производство', 'services/printing', photos.printer],
@@ -11,21 +13,21 @@ const slides = [
 
 function Hero() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const start = useRef(0);
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const stop = () => {
-      if (motion.matches) setPaused(true);
-    };
-    motion.addEventListener('change', stop);
-    return () => motion.removeEventListener('change', stop);
+    const updateMotion = () => setReducedMotion(motion.matches);
+    motion.addEventListener('change', updateMotion);
+    return () => motion.removeEventListener('change', updateMotion);
   }, []);
   useEffect(() => {
-    if (paused) return;
+    if (reducedMotion) return;
     const id = setTimeout(() => setIndex((index + 1) % slides.length), 7000);
     return () => clearTimeout(id);
-  }, [paused, index]);
+  }, [reducedMotion, index]);
   const select = (i: number) => setIndex((i + slides.length) % slides.length);
   return (
     <section
@@ -50,7 +52,7 @@ function Hero() {
           Инжиниринг
         </h1>
         <a className="hero-link" href={'#/' + slides[index][1]} key={index}>
-          {slides[index][0]} <ArrowUpRight />
+          {slides[index][0]}
         </a>
         <div className="controls">
           <button aria-label="Предыдущий слайд" onClick={() => select(index - 1)}>
@@ -59,16 +61,12 @@ function Hero() {
           <button aria-label="Следующий слайд" onClick={() => select(index + 1)}>
             <ArrowRight />
           </button>
-          <button aria-label={paused ? 'Продолжить показ' : 'Пауза'} onClick={() => setPaused(!paused)}>
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-          </button>
           0{index + 1} / 03
         </div>
         <div className="slide-tabs">
           {slides.map(([label, id], i) => (
             <a key={id} aria-current={index === i} href={'#/' + id}>
               {label}
-              <ArrowUpRight size={18} />
             </a>
           ))}
         </div>
@@ -77,7 +75,7 @@ function Hero() {
   );
 }
 
-export function Home() {
+export function Home({ topic, product }: { topic: string; product?: string }) {
   return (
     <>
       <Hero />
@@ -106,88 +104,9 @@ export function Home() {
           ))}
         </div>
       </section>
-      {[
-        {
-          title: 'Производство и инженерные услуги',
-          id: 'services',
-          image: photos.parts,
-          links: services.map((s) => [s.title, s.id]),
-        },
-        {
-          title: 'Продажа оборудования и материалов',
-          id: 'catalog',
-          image: photos.machine,
-          links: categories.map((c) => [c.title, c.id]),
-        },
-        {
-          title: 'Проекты и реализованные решения',
-          id: 'projects',
-          image: photos.studio,
-          links: projects.map((p) => [p.title, p.id]),
-        },
-      ].map(({ title, id, image, links }, i) => (
-        <section key={id} className="band">
-          <div className="wrap block duo feature">
-            <a href={'#/' + id}>
-              <img alt={title} src={image} loading="lazy" />
-            </a>
-            <div>
-              <span className="eyebrow">
-                0{i + 2} / {['Услуги', 'Каталог', 'Проекты'][i]}
-              </span>
-              <h2>{title}</h2>
-              <div className="lines">
-                {links.map(([name, slug]) => (
-                  <a key={slug} href={'#/' + id + '/' + slug}>
-                    {name}
-                    <ArrowUpRight size={17} />
-                  </a>
-                ))}
-              </div>
-              <a className="action" href={'#/' + id}>
-                Подробнее <ArrowRight size={18} />
-              </a>
-            </div>
-          </div>
-        </section>
-      ))}
-      <section className="wrap block">
-        <span className="eyebrow">05 / Медиа</span>
-        <h2>Новости и материалы</h2>
-        <div className="tiles four">
-          {[
-            ['Новости', 'media/news'],
-            ['Блог', 'media/blog'],
-            ['Экспертные статьи', 'media/articles'],
-            ['FAQ', 'faq'],
-          ].map(([label, id]) => (
-            <a key={id} href={'#/' + id}>
-              {label}
-              <ArrowUpRight />
-            </a>
-          ))}
-        </div>
-      </section>
-      <section className="band">
-        <div className="wrap block">
-          <span className="eyebrow">06 / Контакты</span>
-          <h2>Обсудить задачу</h2>
-          <div className="tiles">
-            <a href="#/contact">
-              <MapPin />
-              Адрес и схема проезда<p>{contact.address}</p>
-            </a>
-            <a href={contact.tel}>
-              <Phone />
-              Позвонить<p>{contact.phone}</p>
-            </a>
-            <a href={'mailto:' + contact.email}>
-              <Mail />
-              Написать<p>{contact.email}</p>
-            </a>
-          </div>
-        </div>
-      </section>
+      <HomeSections />
+      <About />
+      <Contact slug={topic} product={product} />
     </>
   );
 }

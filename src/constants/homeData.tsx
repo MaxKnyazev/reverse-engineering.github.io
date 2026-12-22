@@ -1,4 +1,7 @@
 export const contact = {
+  telegram: '',
+  vk: '',
+  max: '',
   phone: '+7 (908) 136-77-33',
   tel: 'tel:+79081367733',
   email: 'info@reverse-engineering.pro',

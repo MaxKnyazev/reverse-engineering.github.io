@@ -12,6 +12,9 @@ export function Footer() {
         <a href={'mailto:' + contact.email}>{contact.email}</a>
         <a href={contact.tel}>{contact.phone}</a>
       </div>
+      <small className="wrap copyright">
+        © {new Date().getFullYear()} Реверс Инжиниринг
+      </small>
     </footer>
   );
 }
