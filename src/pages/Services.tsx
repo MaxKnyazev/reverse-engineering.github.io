@@ -1,6 +1,40 @@
-import { projects, services } from '../constants/homeData';
+import { useRef, useState } from 'react';
+import { contact, projects, services } from '../constants/homeData';
 import { RequestForm } from '../components/RequestForm';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Phone } from 'lucide-react';
+
+function ServiceInquiry({ service }: { service: (typeof services)[number] }) {
+  const [open, setOpen] = useState(false);
+  const block = useRef<HTMLDivElement>(null);
+
+  function toggle() {
+    setOpen(!open);
+    if (!open) {
+      requestAnimationFrame(() => {
+        block.current?.scrollIntoView({
+          block: 'nearest',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+      });
+    }
+  }
+
+  return (
+    <div className="service-inquiry" ref={block}>
+      <div className="service-actions">
+        <button className="action" aria-expanded={open} aria-controls="service-form" onClick={toggle}>
+          {open ? 'Свернуть форму' : 'Обсудить задачу'} <ChevronDown size={18} />
+        </button>
+        <a href={contact.tel}><Phone size={18} />{contact.phone}</a>
+      </div>
+      <div id="service-form" hidden={!open}>
+        <RequestForm subject={'Запрос на услугу — ' + service.title} hint={service.requestHint}>
+          <span className="eyebrow">{service.title}</span>
+        </RequestForm>
+      </div>
+    </div>
+  );
+}
 
 export function Showcase({ cases, slug }: { cases: boolean; slug: string }) {
   const root = cases ? 'projects' : 'services';
@@ -58,11 +92,10 @@ export function Showcase({ cases, slug }: { cases: boolean; slug: string }) {
               <p>{body}</p>
             </article>
           ))}
+          {'requestHint' in item && <ServiceInquiry key={item.id} service={item} />}
         </div>
       </div>
-      <RequestForm
-        subject={(cases ? 'Обсудить похожий проект — ' : 'Запрос на услугу — ') + item.title}
-      />
+      {cases && <RequestForm subject={'Обсудить похожий проект — ' + item.title} />}
     </>
   );
 }

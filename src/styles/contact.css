@@ -1,3 +1,45 @@
+.service-inquiry {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  scroll-margin-block: 106px 24px;
+}
+.service-actions,
+.service-actions a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.service-actions {
+  flex-wrap: wrap;
+  gap: 18px 26px;
+}
+.service-actions a svg {
+  color: var(--accent);
+}
+.service-actions [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#service-form .request {
+  margin-top: 20px;
+  padding: clamp(18px, 2vw, 28px);
+  border: none;
+}
+#service-form .duo {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+#service-form textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-actions button svg {
+    transition: transform .2s ease;
+  }
+  #service-form:not([hidden]) {
+    animation: rise .24s ease-out;
+  }
+}
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
